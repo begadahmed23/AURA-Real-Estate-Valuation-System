@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA | Property Appraisals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f7f7f7; }
+    </style>
+</head>
+<body class="text-gray-900 antialiased">
+
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50 px-6 py-4 md:px-12 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-house-laptop text-rose-500 text-2xl"></i>
+            <span class="text-xl font-extrabold tracking-tight text-rose-500">aura.</span>
+        </div>
+        <div class="flex items-center gap-6 text-sm font-semibold text-gray-600">
+            <span class="text-gray-900 border-b-2 border-gray-900 pb-1 cursor-pointer">Valuation Studio</span>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-10 md:px-12 grid grid-cols-1 lg:grid-cols-3 gap-10">
+        
+        <div class="lg:col-span-1 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm h-fit">
+            <h2 class="text-xl font-bold text-gray-900 mb-1">Property Features</h2>
+            <p class="text-xs text-gray-500 mb-6">Enter simple details to map and calculate the market value appraisal instantly.</p>
+            
+            <form id="valuationForm" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-2">Total Living Space (SqFt)</label>
+                    <input type="number" id="total_space" value="1600" min="300" max="10000" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-gray-900" required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-700 mb-2">Bedrooms</label>
+                        <input type="number" id="bedrooms" value="3" min="1" max="8" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-gray-900" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-700 mb-2">Bathrooms</label>
+                        <input type="number" id="bathrooms" value="2" min="1" max="6" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-gray-900" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-2">Garage Capacity (Cars)</label>
+                    <input type="number" id="garage_cars" value="2" min="0" max="4" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-gray-900" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-2">Year Built</label>
+                    <input type="number" id="year_built" value="2015" min="1800" max="2026" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-gray-900" required>
+                </div>
+
+                <button type="submit" id="submitBtn" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 rounded-xl transition-all text-sm shadow-sm flex items-center justify-center gap-2">
+                    Calculate Valuation
+                </button>
+            </form>
+        </div>
+
+        <div class="lg:col-span-2 space-y-8">
+            
+            <div class="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm relative overflow-hidden">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Estimated Market Value</h3>
+                <div id="valuationDisplay" class="text-5xl font-black text-gray-900 tracking-tight">$0</div>
+                <div id="tierDisplay" class="text-xs font-bold text-gray-500 mt-2 uppercase tracking-wide">Awaiting your property details...</div>
+            </div>
+
+            <div id="cuteMessageBox" class="hidden border rounded-2xl p-6 text-center transition-all duration-300">
+                <span id="messageIcon" class="text-2xl mb-2 block">✈️</span>
+                <h4 id="messageTitle" class="font-bold text-gray-900 text-base mb-1"></h4>
+                <p id="messageBody" class="text-sm text-gray-600 max-w-lg mx-auto leading-relaxed"></p>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-bold text-gray-900 mb-1">Global Alternatives For Your Budget</h3>
+                <p class="text-xs text-gray-500 mb-6">Real active international options structured entirely without distracting stock photos.</p>
+                
+                <div id="recommendationsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="text-gray-400 text-sm italic font-medium py-2">Fill out the parameters on the left to discover international homes.</div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('valuationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin"></i> Processing...';
+            
+            const payload = {
+                total_space: parseFloat(document.getElementById('total_space').value),
+                bedrooms: parseInt(document.getElementById('bedrooms').value),
+                bathrooms: parseInt(document.getElementById('bathrooms').value),
+                garage_cars: parseInt(document.getElementById('garage_cars').value),
+                year_built: parseInt(document.getElementById('year_built').value)
+            };
+
+            try {
+                const response = await fetch('/api/evaluate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                
+                document.getElementById('valuationDisplay').innerText = '$' + Math.round(data.predicted_price).toLocaleString();
+                document.getElementById('tierDisplay').innerText = data.market_tier;
+                
+                const msgBox = document.getElementById('cuteMessageBox');
+                const msgIcon = document.getElementById('messageIcon');
+                const msgTitle = document.getElementById('messageTitle');
+                const msgBody = document.getElementById('messageBody');
+                
+                msgBox.classList.remove('hidden');
+                
+                if (data.predicted_price > 250000) {
+                    msgBox.className = "bg-gradient-to-r from-purple-50 to-indigo-50 border border-indigo-100 rounded-2xl p-6 text-center";
+                    msgIcon.innerText = "👑";
+                    msgTitle.innerText = "Look at you go!";
+                    msgBody.innerHTML = `With a premium local valuation of <span class="font-bold text-indigo-600">$${Math.round(data.predicted_price).toLocaleString()}</span>, you don't need to stay in Ames. You could be looking at beautiful beachside penthouses in <span class="font-semibold text-indigo-600">Spain</span> or modern luxury lofts globally!`;
+                } else {
+                    msgBox.className = "bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-100 rounded-2xl p-6 text-center";
+                    msgIcon.innerText = "☕";
+                    msgTitle.innerText = "Pack your bags!";
+                    msgBody.innerHTML = `For a local budget of <span class="font-bold text-rose-500">$${Math.round(data.predicted_price).toLocaleString()}</span>, skip Ames completely! You can buy a gorgeous historical apartment in <span class="font-semibold text-rose-500">Italy</span> or a cozy countryside getaway in France.`;
+                }
+                
+                const grid = document.getElementById('recommendationsGrid');
+                grid.innerHTML = '';
+                
+                if(data.recommendations && data.recommendations.length > 0) {
+                    data.recommendations.forEach(prop => {
+                        grid.innerHTML += `
+                            <div class="bg-white rounded-2xl p-5 border border-gray-200 hover:border-rose-300 transition-all shadow-sm flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-start gap-2 mb-2">
+                                        <span class="bg-rose-50 text-rose-600 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md">
+                                            📍 ${prop.country}
+                                        </span>
+                                        <span class="text-xs font-bold text-yellow-500"><i class="fa-solid fa-star mr-1"></i>4.9</span>
+                                    </div>
+                                    <h4 class="font-bold text-gray-900 text-base mb-1">${prop.title}</h4>
+                                    <p class="text-xs text-gray-500 mb-4">${prop.location}</p>
+                                    
+                                    <div class="flex items-center gap-4 text-xs font-semibold text-gray-600 bg-gray-50 p-2.5 rounded-xl mb-4">
+                                        <span><i class="fa-solid fa-bed text-gray-400 mr-1.5"></i><b>${prop.bedrooms}</b> Bed</span>
+                                        <span><i class="fa-solid fa-bath text-gray-400 mr-1.5"></i><b>${prop.bathrooms}</b> Bath</span>
+                                        <span><i class="fa-solid fa-ruler-combined text-gray-400 mr-1.5"></i><b>${Math.round(prop.area)}</b> m²</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+                                    <div>
+                                        <div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Listing Price</div>
+                                        <span class="text-lg font-black text-gray-900">$${Math.round(prop.price).toLocaleString()}</span>
+                                    </div>
+                                    <a href="${prop.search_link}" target="_blank" class="bg-gray-900 hover:bg-rose-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all">
+                                        Explore Asset →
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    grid.innerHTML = '<div class="text-gray-400 text-sm py-2">No matching listings found in dataset.</div>';
+                }
+
+            } catch (error) {
+                alert("Error connecting to Python processing instance.");
+            } finally {
+                btn.innerHTML = 'Calculate Valuation';
+            }
+        });
+    </script>
+</body>
+</html>
